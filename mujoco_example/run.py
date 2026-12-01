@@ -9,6 +9,7 @@ tolerance, 1 otherwise.
     mjpython mujoco_example/run.py --view        (macOS; plain python on Linux)
 """
 import argparse
+import contextlib
 import importlib
 import os
 import re
@@ -255,7 +256,11 @@ def execute_plan(model, data, ids, times, positions, recorder=None, viewer=None,
     After the last plan point the command is held for SETTLE_TIME. Returns the final tcp position, the final joint positions
     and the largest number of simultaneous arm contacts seen.
     """
-    reset(model, data, ids, positions[0])
+    # The passive viewer renders from another thread; hold its lock whenever
+    # the simulation state is changed.
+    lock = viewer.lock if viewer is not None else contextlib.nullcontext
+    with lock():
+        reset(model, data, ids, positions[0])
     max_contacts = 0
 
     t_end = times[-1] + SETTLE_TIME
@@ -263,10 +268,11 @@ def execute_plan(model, data, ids, times, positions, recorder=None, viewer=None,
     next_trace = 0.0
     wall0 = time.time()
     while data.time < t_end:
-        q_cmd = np.array([np.interp(data.time, times, positions[:, j]) for j in range(7)])
-        data.ctrl[ids["act"]] = q_cmd
-        data.qfrc_applied[ids["comp"]] = data.qfrc_bias[ids["comp"]]
-        mujoco.mj_step(model, data)
+        with lock():
+            q_cmd = np.array([np.interp(data.time, times, positions[:, j]) for j in range(7)])
+            data.ctrl[ids["act"]] = q_cmd
+            data.qfrc_applied[ids["comp"]] = data.qfrc_bias[ids["comp"]]
+            mujoco.mj_step(model, data)
         max_contacts = max(max_contacts, arm_contacts(model, data, ids))
         if trace is not None and data.time >= next_trace:
             trace.append((data.site_xpos[ids["tcp"]].copy(), trace_rgba))

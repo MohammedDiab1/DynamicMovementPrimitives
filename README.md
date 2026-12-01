@@ -210,6 +210,7 @@ External interfaces used by the scripts:
 
 ## Status and limitations
 
+- The MuJoCo example was verified on 1 December 2026 from a fresh clone in a clean virtual environment (macOS arm64, Python 3.11, mujoco 4.1.0, installed from `mujoco_example/requirements.txt`): the headless run and the `--record` run both pass. With the viewer (`mjpython mujoco_example/run.py --view`) it passed in 13 of 16 runs; in three runs the second rollout ended far from its goal while the viewer window was open, and the cause was not identified. The headless run is the reference check.
 - This is research code written for ROS 1 and Python 2 on a TIAGo robot.
 - Run in this environment: only the MuJoCo example (`mujoco_example/run.py`,
   Python 3.11, macOS, no ROS). The ROS package was not built or run here; the
