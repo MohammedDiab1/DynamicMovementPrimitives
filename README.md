@@ -32,3 +32,18 @@ Name of the service: ‘moveArm’
 Example of how to use it in:
     
 tiago_task_manager/src/tests/tiago_test.cpp
+
+## MuJoCo example
+
+`mujoco_example/` contains a version of the pipeline that runs without ROS.
+It reads the demonstration in `dmp_package/movement_new.bag`, learns a DMP
+from it and replays it on a simulated PAL TIAGo in MuJoCo, once to the
+demonstrated goal and once to a new goal, and checks that the end effector
+reaches both.
+
+```
+pip install -r mujoco_example/requirements.txt
+python mujoco_example/run.py
+```
+
+See [mujoco_example/README.md](mujoco_example/README.md) for details and limits.

@@ -1,0 +1,7 @@
+mujoco>=3.2
+numpy
+robot_descriptions
+# only needed for --record
+imageio
+imageio-ffmpeg
+opencv-python
